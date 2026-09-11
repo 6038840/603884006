@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>智造链｜装备申报原型 v3.0</title>
+  <style>
+    :root {
+      --blue: #2f7ff7;
+      --blue-hover: #1768df;
+      --blue-soft: #eaf4ff;
+      --blue-pale: #f4f9ff;
+      --navy: #183b6b;
+      --text: #202631;
+      --muted: #667085;
+      --placeholder: #aab5c4;
+      --line: #e2e8f0;
+      --line-dark: #d2dae5;
+      --page: #f2f5f8;
+      --surface: #ffffff;
+      --header: #f7f9fb;
+      --success: #21a366;
+      --success-bg: #edf9f3;
+      --warning: #d88910;
+      --warning-bg: #fff7e8;
+      --danger: #e5484d;
+      --danger-bg: #fff0f0;
+      --purple: #7755cc;
+      --purple-bg: #f3efff;
+      --shadow: 0 8px 28px rgba(28, 48, 75, .10);
+      --sidebar: 248px;
+      --topbar: 70px;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;
+      color: var(--text);
+      background: var(--page);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--page); }
+    body { font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .app-shell { min-height: 100vh; }
+    .topbar {
+      height: var(--topbar);
+      position: fixed;
+      inset: 0 0 auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px 0 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 2px 10px rgba(24, 59, 107, .08);
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; color: var(--navy); }
+    .brand-mark {
+      width: 60px; height: 55px; display: grid; place-items: center;
+      color: var(--navy); font-weight: 800; font-size: 33px; line-height: 1;
+      border: 4px solid currentColor; letter-spacing: -8px; padding-right: 8px;
+    }
+    .brand-title { font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: .04em; }
+    .brand-title small { display: block; font-size: 16px; letter-spacing: .1em; }
+    .user-area { position: relative; }
+    .user-button {
+      border: 0; background: transparent; display: flex; align-items: center; gap: 10px;
+      color: var(--text); padding: 8px 10px; border-radius: 6px;
+    }
+    .user-button:hover { background: var(--blue-pale); }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--blue);
+      color: #fff; display: grid; place-items: center; font-weight: 700;
+    }
+    .chevron { color: var(--muted); font-size: 11px; }
+    .org-menu {
+      position: absolute; right: 0; top: 52px; width: 230px; background: var(--surface);
+      border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 6px;
+      padding: 8px 0; z-index: 50;
+    }
+    .org-menu .caption { color: var(--muted); padding: 9px 16px 6px; font-size: 12px; }
+    .org-menu button {
+      width: 100%; border: 0; background: transparent; text-align: left; padding: 11px 16px;
+      color: var(--text); display: flex; justify-content: space-between; align-items: center;
+    }
+    .org-menu button:hover, .org-menu button.active { color: var(--blue); background: var(--blue-soft); }
+
+    .sidebar {
+      width: var(--sidebar); position: fixed; top: var(--topbar); bottom: 0; left: 0;
+      overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); z-index: 20;
+    }
+    .collapse-row { height: 46px; display: flex; align-items: center; padding: 0 22px; color: var(--muted); }
+    .menu-group-label, .menu-item {
+      min-height: 52px; width: 100%; border: 0; background: transparent; display: flex;
+      align-items: center; gap: 12px; padding: 0 20px; color: #2e3541; text-align: left;
+    }
+    .menu-group-label:hover, .menu-item:hover { background: #f7faff; }
+    .menu-group-label.active-parent { color: var(--blue); font-weight: 600; }
+    .menu-icon { width: 23px; text-align: center; color: #778093; font-size: 18px; }
+    .active-parent .menu-icon { color: var(--blue); }
+    .menu-arrow { margin-left: auto; color: #8b94a4; }
+    .submenu { padding-bottom: 6px; }
+    .submenu .menu-item { min-height: 48px; padding-left: 55px; font-size: 13px; }
+    .submenu .menu-item.active { color: var(--blue); background: #dff4ff; font-weight: 600; }
+    .sidebar-role { margin: 12px 16px 18px; padding: 10px 12px; background: var(--blue-pale); color: var(--navy); border-radius: 4px; font-size: 12px; }
+
+    .main { margin-left: var(--sidebar); padding: calc(var(--topbar) + 22px) 20px 32px; min-height: 100vh; }
+    .content-card {
+      background: var(--surface); border: 1px solid #edf0f4; border-radius: 10px;
+      min-height: calc(100vh - var(--topbar) - 54px); padding: 24px 26px 30px;
+    }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .page-title { margin: 0 0 8px; font-size: 21px; line-height: 1.2; }
+    .breadcrumb { color: var(--muted); font-size: 13px; }
+    .breadcrumb span { color: var(--blue); }
+    .page-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .btn {
+      min-height: 36px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--line-dark);
+      background: var(--surface); color: var(--text); display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; white-space: nowrap;
+    }
+    .btn:hover { color: var(--blue); border-color: var(--blue); }
+    .btn.primary { color: #fff; background: var(--blue); border-color: var(--blue); }
+    .btn.primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); color: #fff; }
+    .btn.danger { color: var(--danger); border-color: #f4b9bc; }
+    .btn.danger:hover { background: var(--danger-bg); }
+    .btn.link { border: 0; background: transparent; color: var(--blue); min-height: 28px; padding: 0 6px; }
+    .btn.link.danger { color: var(--danger); }
+    .btn.small { min-height: 30px; padding: 0 10px; font-size: 13px; }
+    .btn:disabled { cursor: not-allowed; opacity: .46; color: var(--muted); border-color: var(--line); background: #f7f8fa; }
+
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)) auto; gap: 14px 16px; padding: 22px 8px; align-items: end; }
+    .field { min-width: 0; }
+    .field label, .field-label { display: block; margin-bottom: 7px; color: #5e6878; }
+    .required::before { content: "*"; color: var(--danger); margin-right: 3px; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--line-dark); border-radius: 4px; color: var(--text);
+      background: var(--surface); outline: none; transition: border .15s, box-shadow .15s;
+    }
+    .input, .select { height: 40px; padding: 0 12px; }
+    .textarea { min-height: 96px; padding: 10px 12px; resize: vertical; line-height: 1.6; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(47,127,247,.12); }
+    .input[readonly], .input:disabled, .select:disabled, .textarea:disabled { background: #f7f8fa; color: #667085; }
+    .hint { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .filter-buttons { display: flex; gap: 9px; padding-bottom: 1px; }
+    .search-summary { color: var(--muted); margin: -9px 8px 14px; font-size: 12px; }
+
+    .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin-top: 10px; }
+    .tab { border: 0; background: transparent; height: 52px; padding: 0 4px; color: var(--text); position: relative; }
+    .tab.active { color: var(--blue); font-weight: 600; }
+    .tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--blue); }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; min-width: 930px; }
+    th { background: #f4f6f8; color: #252b35; font-weight: 600; text-align: left; padding: 14px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 15px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; color: #333b48; }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: #fbfdff; }
+    .action-cell { display: flex; flex-wrap: wrap; gap: 2px; min-width: 180px; }
+    .text-link { color: var(--blue); cursor: pointer; }
+    .status { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 3px; font-size: 12px; white-space: nowrap; }
+    .status.blue { color: var(--blue); background: var(--blue-soft); }
+    .status.green { color: var(--success); background: var(--success-bg); }
+    .status.orange { color: var(--warning); background: var(--warning-bg); }
+    .status.red { color: var(--danger); background: var(--danger-bg); }
+    .status.gray { color: #697386; background: #f0f2f5; }
+    .status.purple { color: var(--purple); background: var(--purple-bg); }
+    .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 18px; color: var(--muted); }
+    .page-number { width: 34px; height: 34px; border: 1px solid var(--line); background: var(--surface); border-radius: 4px; }
+    .page-number.active { color: #fff; border-color: var(--blue); background: var(--blue); }
+
+    .notice { margin: 18px 0; padding: 13px 15px; border-radius: 4px; line-height: 1.6; }
+    .notice.info { color: #315f9c; background: var(--blue-pale); border: 1px solid #cfe4ff; }
+    .notice.warning { color: #805b14; background: var(--warning-bg); border: 1px solid #f1d59a; }
+    .notice.danger { color: #9c3437; background: var(--danger-bg); border: 1px solid #f3c1c3; }
+    .notice.success { color: #24744e; background: var(--success-bg); border: 1px solid #bfe7d2; }
+
+    .section { margin-top: 26px; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .section-title h2 { margin: 0; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+    .section-title h2::before { content: ""; width: 4px; height: 24px; background: var(--blue); display: inline-block; }
+    .section-desc { color: var(--muted); margin: -8px 0 15px 13px; font-size: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px 28px; padding: 0 12px; }
+    .form-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: 1 / -1; }
+    .radio-row, .check-row { display: flex; flex-wrap: wrap; gap: 10px 20px; min-height: 40px; align-items: center; }
+    .radio-row label, .check-row label { margin: 0; color: var(--text); display: inline-flex; gap: 6px; align-items: center; }
+    input[type="radio"], input[type="checkbox"] { accent-color: var(--blue); width: 15px; height: 15px; }
+    .input-group { display: flex; }
+    .input-group .input { border-radius: 4px 0 0 4px; }
+    .input-addon { height: 40px; padding: 0 12px; display: grid; place-items: center; background: #f7f8fa; border: 1px solid var(--line-dark); border-left: 0; border-radius: 0 4px 4px 0; color: var(--muted); }
+
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); margin: 24px 0 28px; padding: 0 20px; }
+    .step { position: relative; text-align: center; color: var(--muted); cursor: pointer; }
+    .step:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: 56%; right: -44%; height: 2px; background: var(--line-dark); }
+    .step.done:not(:last-child)::after { background: var(--blue); }
+    .step-number { position: relative; z-index: 1; margin: 0 auto 8px; width: 31px; height: 31px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-dark); background: var(--surface); }
+    .step.active, .step.done { color: var(--blue); }
+    .step.active .step-number, .step.done .step-number { color: #fff; background: var(--blue); border-color: var(--blue); }
+    .sticky-actions { position: static; display: flex; justify-content: space-between; gap: 15px; margin: 30px -26px -30px; padding: 15px 26px; background: var(--surface); border-top: 1px solid var(--line); }
+    .sticky-actions > div { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .summary-bar { display: flex; flex-wrap: wrap; gap: 16px 30px; padding: 14px 16px; margin: 18px 0; background: var(--header); border: 1px solid var(--line); border-radius: 4px; }
+    .summary-item { color: var(--muted); }
+    .summary-item strong { color: var(--text); font-weight: 500; margin-left: 6px; }
+    .item-card, .project-card { border: 1px solid var(--line); border-radius: 5px; margin: 16px 12px; overflow: hidden; }
+    .item-card-head, .project-card-head { padding: 13px 16px; background: var(--header); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .item-card-body, .project-card-body { padding: 18px 12px 20px; }
+    .item-title { font-weight: 600; }
+    .item-meta { color: var(--muted); font-size: 12px; margin-left: 12px; }
+
+    .upload-box { border: 1px dashed #9db7dd; background: #fbfdff; min-height: 92px; border-radius: 4px; display: grid; place-items: center; text-align: center; color: var(--blue); padding: 14px; }
+    .upload-box input { max-width: 240px; }
+    .file-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .file-row:last-child { border-bottom: 0; }
+    .file-name { color: var(--text); }
+    .file-meta { color: var(--muted); font-size: 12px; margin-left: 8px; }
+
+    .description-list { display: grid; grid-template-columns: 150px 1fr; border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin: 12px; }
+    .description-list > div { padding: 13px 15px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); line-height: 1.65; }
+    .description-list .label { background: var(--header); color: var(--muted); }
+
+    .timeline { margin: 8px 0 0 12px; }
+    .timeline-item { display: grid; grid-template-columns: 24px 1fr; gap: 10px; position: relative; padding-bottom: 20px; }
+    .timeline-item:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 16px; bottom: 0; width: 1px; background: var(--line-dark); }
+    .timeline-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--blue); margin-top: 3px; z-index: 1; }
+    .timeline-dot.gray { background: #c6ced9; }
+    .timeline-content strong { display: block; margin-bottom: 4px; }
+    .timeline-content small { color: var(--muted); }
+
+    .empty { padding: 55px 20px; text-align: center; color: var(--muted); }
+    .empty-symbol { font-size: 35px; color: #b8c4d2; margin-bottom: 10px; }
+
+    .modal-mask { position: fixed; inset: 0; background: rgba(17, 28, 45, .44); display: grid; place-items: center; padding: 24px; z-index: 100; }
+    .modal { width: min(620px, 100%); max-height: calc(100vh - 48px); overflow: auto; background: var(--surface); border-radius: 7px; box-shadow: 0 20px 70px rgba(13,31,55,.25); }
+    .modal.wide { width: min(900px, 100%); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 21px; border-bottom: 1px solid var(--line); }
+    .modal-head h3 { margin: 0; font-size: 18px; }
+    .modal-close { border: 0; background: transparent; color: var(--muted); font-size: 24px; line-height: 1; }
+    .modal-body { padding: 21px; line-height: 1.7; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 21px 19px; border-top: 1px solid var(--line); }
+    .confirm-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: var(--warning-bg); color: var(--warning); font-size: 28px; }
+    .confirm-text { text-align: center; color: var(--muted); }
+    .confirm-text strong { display: block; color: var(--text); font-size: 17px; margin-bottom: 7px; }
+
+    .toast { position: fixed; top: 88px; right: 24px; z-index: 150; min-width: 280px; max-width: 430px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--success); box-shadow: var(--shadow); padding: 13px 16px; border-radius: 4px; line-height: 1.5; }
+    .toast.error { border-left-color: var(--danger); }
+    .hidden { display: none !important; }
+
+    .version-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; margin-left: 8px; border-radius: 12px; color: var(--blue); background: var(--blue-soft); font-size: 12px; vertical-align: 2px; }
+    .project-summary { display: grid; grid-template-columns: minmax(220px, 1.2fr) repeat(3, minmax(150px, .8fr)); gap: 12px 24px; margin: 18px 0; padding: 14px 16px; border: 1px solid #cfe0f5; border-radius: 5px; background: var(--blue-pale); }
+    .project-summary-item { min-width: 0; color: var(--muted); font-size: 12px; }
+    .project-summary-item strong { display: block; margin-top: 5px; overflow: hidden; color: var(--text); font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+    .benefit-card { margin: 14px 12px; padding: 16px; border: 1px solid var(--line); border-radius: 5px; background: #fcfdff; }
+    .benefit-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .benefit-head h3 { margin: 0; font-size: 15px; }
+    .score-control { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+    .score-control input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--blue); }
+    .score-value { width: 46px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line-dark); border-radius: 4px; color: var(--blue); background: var(--surface); font-weight: 600; }
+    .split-preview { margin: 14px 12px; padding: 14px 16px; border-left: 3px solid var(--blue); background: var(--blue-pale); color: #315f9c; line-height: 1.7; }
+
+    @media (max-width: 1200px) {
+      .filters { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .span-3 { grid-column: 1 / -1; }
+    }
+    @media (max-width: 900px) {
+      :root { --sidebar: 0px; }
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding-left: 10px; padding-right: 10px; }
+      .brand-mark { width: 44px; height: 42px; font-size: 24px; }
+      .brand-title { font-size: 16px; }
+      .brand-title small { font-size: 12px; }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-card { padding: 18px 16px 24px; }
+      .sticky-actions { margin-left: -16px; margin-right: -16px; margin-bottom: -24px; padding-left: 16px; padding-right: 16px; }
+      .project-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .topbar { padding: 0 10px; }
+      .user-button .user-name { display: none; }
+      .page-head { flex-direction: column; }
+      .page-actions { justify-content: flex-start; }
+      .filters, .form-grid, .form-grid.two { grid-template-columns: 1fr; }
+      .span-2, .span-3 { grid-column: auto; }
+      .stepper { padding: 0; }
+      .step-label { font-size: 11px; }
+      .description-list { grid-template-columns: 110px 1fr; margin: 8px 0; }
+      .sticky-actions { flex-direction: column; }
+      .sticky-actions > div { justify-content: stretch; }
+      .sticky-actions .btn { flex: 1; }
+      .project-summary { grid-template-columns: 1fr; }
+      .score-control { flex-wrap: wrap; }
+      .score-control input[type="range"] { flex-basis: 190px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modalRoot"></div>
+  <div id="toastRoot"></div>
+
+  <script>
+    const state = {
+      portal: 'enterprise',
+      page: 'enterpriseList',
+      orgOpen: false,
+      appStep: 0,
+      appMode: 'edit',
+      fillType: 'project',
+      itemsComplete: false,
+      supportFiles: ['智能施工装备应用检测报告.pdf'],
+      sealGenerated: true,
+      sealValid: true,
+      sealFile: '2026智能建造技术装备申报书（盖章版）.pdf',
+      itemReturn: 'applicationEditor',
+      itemMode: 'edit',
+      searchMessage: '',
+      enterpriseRows: [
+        { id: 'e0', batch: '2026年度智能建造技术装备目录申报', no: '—', project: '—', unit: '中建三局信息科技有限公司', type: '—', count: 0, city: '武汉市', deadline: '2026-09-30 18:00', status: '未申报' },
+        { id: 'e1', batch: '2025年度第二批智能建造技术装备目录申报', no: 'ZNJZ-SB-2025-02-000126', project: '武汉中心项目', unit: '中建三局信息科技有限公司', type: '项目填报', count: 2, city: '武汉市', deadline: '2026-08-31 18:00', status: '草稿' },
+        { id: 'e2', batch: '2025年度第一批智能建造技术装备目录申报', no: 'ZNJZ-SB-2025-01-000082', project: '光谷产业园项目', unit: '中建三局信息科技有限公司', type: '项目填报', count: 2, city: '武汉市', deadline: '2026-08-31 18:00', status: '已提交' },
+        { id: 'e3', batch: '2024年度智能建造技术装备目录申报', no: 'ZNJZ-SB-2024-01-000039', project: '汉阳滨江更新项目', unit: '中建三局信息科技有限公司', type: '项目填报', count: 1, city: '武汉市', deadline: '2024-10-20 18:00', status: '已拆分' }
+      ],
+      currentApplication: 'e1',
+      modalAction: null,
+      modalActionLabel: '',
+      reviewStatus: '待初审',
+      specialStatus: '待拆分',
+      addedConfig: false,
+      benefitCount: 2
+    };
+
+    const portalInfo = {
+      enterprise: { name: '中建三局信息科技有限公司', short: '企', label: '企业填报单位' },
+      operations: { name: '运营组织', short: '运', label: '平台运营' },
+      reviewer: { name: '武汉市评委组织', short: '评', label: '市州／省级评审' }
+    };
+
+    const menus = {
+      enterprise: [
+        { icon: '▥', label: '企业信息' },
+        { icon: '▤', label: '需求管理', arrow: true },
+        { icon: '◇', label: '供应管理', arrow: true },
+        { icon: '◎', label: '用户管理' },
+        { icon: '✉', label: '消息通知' },
+        { icon: '▧', label: '合同管理' },
+        { icon: '▥', label: '政策申报', open: true, children: [
+          { label: '智能建造技术装备申报', page: 'enterpriseList' },
+          { label: '试点项目申报管理' },
+          { label: '工法申报管理' },
+          { label: '新技术应用申报管理' }
+        ]},
+        { icon: '▱', label: '我要寻源' },
+        { icon: '▱', label: '我要询价' }
+      ],
+      operations: [
+        { icon: '▦', label: '品类管理' },
+        { icon: '▤', label: '需求库', arrow: true },
+        { icon: '◇', label: '供应库', arrow: true },
+        { icon: '▥', label: '企业库', arrow: true },
+        { icon: '▣', label: '资讯管理', arrow: true },
+        { icon: '◉', label: '科技协同', arrow: true },
+        { icon: '▥', label: '政策管理', open: true, children: [
+          { label: '申报批次管理', page: 'opsBatchList' },
+          { label: '申报单管理', page: 'opsApplicationList' },
+          { label: '评审单管理', page: 'reviewList' },
+          { label: '评审人员配置', page: 'reviewerConfig' },
+          { label: '拟公示目录', page: 'publicList' }
+        ]},
+        { icon: '⚙', label: '系统配置', arrow: true },
+        { icon: '▥', label: '投诉建议' }
+      ],
+      reviewer: [
+        { icon: '▤', label: '评审工作台', open: true, children: [
+          { label: '我的评审', page: 'reviewList' },
+          { label: '已评审记录', page: 'reviewList' }
+        ]},
+        { icon: '✉', label: '消息通知' },
+        { icon: '▥', label: '个人信息' }
+      ]
+    };
+
+    function statusClass(status) {
+      if (['已提交', '评审完成', '已发布', '已确认'].includes(status)) return 'green';
+      if (['草稿', '未开始', '未申报'].includes(status)) return 'gray';
+      if (['待拆分', '待初审', '待终审', '进行中'].includes(status)) return 'blue';
+      if (['编辑中', '待单位确认'].includes(status)) return 'orange';
+      if (['已失效', '不推荐', '审核拒绝'].includes(status)) return 'red';
+      if (['已拆分', '建议列入领先技术目录'].includes(status)) return 'purple';
+      return 'blue';
+    }
+
+    function tag(status) { return `<span class="status ${statusClass(status)}">${status}</span>`; }
+    function option(value, label, selected = false) { return `<option value="${value}" ${selected ? 'selected' : ''}>${label}</option>`; }
+    function requiredLabel(text, required = false) { return `<label class="${required ? 'required' : ''}">${text}</label>`; }
+    function field(label, control, required = false, cls = '') { return `<div class="field ${cls}">${requiredLabel(label, required)}${control}</div>`; }
+    function textInput(value = '', placeholder = '请输入', attrs = '') { return `<input class="input" value="${value}" placeholder="${placeholder}" ${attrs}>`; }
+    function selectInput(items, attrs = '') { return `<select class="select" ${attrs}>${items}</select>`; }
+    function textarea(value = '', placeholder = '请输入', attrs = '') { return `<textarea class="textarea" placeholder="${placeholder}" ${attrs}>${value}</textarea>`; }
+    function pageHead(title, crumb, actions = '') {
+      return `<div class="page-head"><div><h1 class="page-title">${title}</h1><div class="breadcrumb">${crumb}</div></div><div class="page-actions">${actions}</div></div>`;
+    }
+    function pagination(total = 4) {
+      return `<div class="pagination"><span>共 ${total} 条</span><button class="page-number" disabled>‹</button><button class="page-number active">1</button><button class="page-number" disabled>›</button><select class="select" style="width:100px;height:34px"><option>10 条/页</option></select></div>`;
+    }
+
+    function menuHtml() {
+      const role = portalInfo[state.portal];
+      return `<aside class="sidebar"><div class="collapse-row">☷</div><div class="sidebar-role">当前身份：${role.label}</div>${menus[state.portal].map(item => {
+        const activeParent = item.children && item.children.some(c => c.page === state.page);
+        return `<div>
+          <button class="menu-group-label ${activeParent ? 'active-parent' : ''}" ${item.page ? `onclick="navigate('${item.page}')"` : ''}>
+            <span class="menu-icon">${item.icon || '·'}</span><span>${item.label}</span>${(item.arrow || item.children) ? `<span class="menu-arrow">${item.open ? '⌄' : '›'}</span>` : ''}
+          </button>
+          ${item.children ? `<div class="submenu">${item.children.map(child => `<button class="menu-item ${child.page === state.page ? 'active' : ''}" ${child.page ? `onclick="navigate('${child.page}')"` : 'onclick="showToast(\'该菜单不在本次原型范围内\')"'}>${child.label}</button>`).join('')}</div>` : ''}
+        </div>`;
+      }).join('')}</aside>`;
+    }
+
+    function shell(content) {
+      const role = portalInfo[state.portal];
+      return `<div class="app-shell">
+        <header class="topbar">
+          <div class="brand"><div class="brand-mark">智</div><div class="brand-title">湖北省智能建造<small>产业互联网平台</small></div></div>
+          <div class="user-area">
+            <button class="user-button" onclick="toggleOrgMenu(event)"><span class="avatar">${role.short}</span><span class="user-name">${role.name}</span><span class="chevron">⌄</span></button>
+            ${state.orgOpen ? `<div class="org-menu" onclick="event.stopPropagation()"><div class="caption">组织／角色切换</div>
+              <button class="${state.portal === 'enterprise' ? 'active' : ''}" onclick="switchPortal('enterprise')"><span>企业填报单位</span><span>企业端</span></button>
+              <button class="${state.portal === 'operations' ? 'active' : ''}" onclick="switchPortal('operations')"><span>运营组织</span><span>运营端</span></button>
+              <button class="${state.portal === 'reviewer' ? 'active' : ''}" onclick="switchPortal('reviewer')"><span>武汉市评委组织</span><span>评审端</span></button>
+              <button onclick="showToast('原型已停留在当前页面')"><span>返回首页</span></button>
+            </div>` : ''}
+          </div>
+        </header>
+        ${menuHtml()}
+        <main class="main"><div class="content-card">${content}</div></main>
+      </div>`;
+    }
+
+    function enterpriseActions(row) {
+      if (row.status === '未申报') return `<button class="btn link" onclick="startApplication('${row.id}')">申报</button>`;
+      if (row.status === '草稿') return `<button class="btn link" onclick="openApplication('${row.id}','edit')">继续填写</button><button class="btn link danger" onclick="confirmDeleteApplication('${row.id}')">删除</button>`;
+      if (row.status === '已提交') return `<button class="btn link" onclick="openApplication('${row.id}','view')">查看</button><button class="btn link" onclick="openApplication('${row.id}','editSubmitted')">编辑</button><button class="btn link" onclick="confirmWithdraw('${row.id}')">撤回</button><button class="btn link danger" onclick="confirmDeleteApplication('${row.id}')">删除</button>`;
+      if (row.status === '编辑中') return `<button class="btn link" onclick="openApplication('${row.id}','editSubmitted')">继续编辑</button><button class="btn link" onclick="cancelEditing('${row.id}')">取消修改</button>`;
+      if (row.status === '已拆分') return `<button class="btn link" onclick="openApplication('${row.id}','view')">查看</button><button class="btn link" onclick="showReviewProgress()">评审进度</button>`;
+      return `<button class="btn link" onclick="openApplication('${row.id}','view')">查看</button>`;
+    }
+
+    function enterpriseListPage() {
+      const rows = state.enterpriseRows.map(r => `<tr>
+        <td><span class="text-link" onclick="${r.status === '未申报' ? `startApplication('${r.id}')` : `openApplication('${r.id}','view')`}">${r.batch}</span></td>
+        <td>${r.no}</td><td>${r.project}</td><td>${r.unit}</td><td>${r.type}</td><td class="text-center">${r.count || '—'}</td><td>${r.city}</td><td>${r.deadline}</td><td>${tag(r.status)}</td><td><div class="action-cell">${enterpriseActions(r)}</div></td>
+      </tr>`).join('');
+      return pageHead('智能建造技术装备申报', '政策申报　›　<span>智能建造技术装备申报</span>', `<button class="btn primary" onclick="startApplication('e0')">＋ 申报</button>`) + `
+        <div class="filters">
+          ${field('申报批次', textInput('', '请输入批次名称'))}
+          ${field('申报编号', textInput('', '请输入申报编号'))}
+          ${field('项目名称', textInput('', '请输入项目名称'))}
+          ${field('申报状态', selectInput(option('', '请选择') + option('draft', '草稿') + option('submitted', '已提交') + option('split', '已拆分')))}
+          <div class="filter-buttons"><button class="btn primary" onclick="searchList()">搜索</button><button class="btn" onclick="resetFilters()">重置</button></div>
+        </div>
+        ${state.searchMessage ? `<div class="search-summary">${state.searchMessage}</div>` : ''}
+        <div class="table-wrap"><table><thead><tr><th>申报批次</th><th>申报编号</th><th>项目名称</th><th>申报单位</th><th>填报类型</th><th>条目数</th><th>所在市州</th><th>截止时间</th><th>申报状态</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>
+        ${pagination(state.enterpriseRows.length)}`;
+    }
+
+    function applicationSteps() {
+      const labels = ['基本信息', '技术／装备条目', '附件及盖章', '预览与提交'];
+      return `<div class="stepper">${labels.map((label, i) => `<div class="step ${state.appStep === i ? 'active' : ''} ${state.appStep > i ? 'done' : ''}" onclick="setAppStep(${i})"><div class="step-number">${state.appStep > i ? '✓' : i + 1}</div><div class="step-label">${label}</div></div>`).join('')}</div>`;
+    }
+
+    function projectBaseSection(readonly = false) {
+      const disabled = readonly ? 'disabled' : '';
+      return `<div class="section"><div class="section-title"><h2>项目基本信息</h2></div><div class="section-desc">一张项目填报申报单只填写一个项目，下一步可在该项目下新增多个技术／装备条目。</div><div class="form-grid">
+        ${field('项目名称', textInput('武汉中心项目', '请输入项目名称', disabled), true)}
+        ${field('项目类型', selectInput(option('building', '房屋建筑', true) + option('municipal', '市政基础设施') + option('renewal', '城市更新') + option('other', '其他'), `${disabled} onchange="toggleConditionalInput('projectTypeOther',this.value==='other')"`), true)}
+        ${field('其他项目类型说明', textInput('', '选择“其他”时必填', `${disabled} id="projectTypeOther" disabled`))}
+        ${field('项目地址', textInput('湖北省武汉市江汉区建设大道188号', '请输入省、市、区县及详细地址', disabled), true, 'span-3')}
+        ${field('建设单位', textInput('武汉中心建设有限公司', '请输入建设单位名称', disabled), true)}
+        ${field('设计单位', textInput('中南建筑设计院股份有限公司', '请输入设计单位名称', disabled), true)}
+        ${field('施工单位', textInput('中建三局集团有限公司', '请输入施工单位名称', disabled), true)}
+        ${field('项目规模', `<div class="input-group">${textInput('18.50', '请输入', `type="number" min="0" step="0.01" ${disabled}`)}<span class="input-addon">万平方米</span></div>`, true)}
+        ${field('投资额', `<div class="input-group">${textInput('126000', '请输入', `type="number" min="0" step="0.01" ${disabled}`)}<span class="input-addon">万元</span></div>`, true)}
+        ${field('项目组织模式', textInput('工程总承包（EPC）', '如工程总承包（EPC）', disabled), true)}
+        ${field('开工时间', textInput('2025-03-01', '', `type="date" ${disabled}`), true)}
+        ${field('（计划）竣工时间', textInput('2027-06-30', '', `type="date" ${disabled}`), true)}
+        ${field('试点情况', selectInput(option('province', '省级试点项目', true) + option('city', '市级试点项目') + option('normal', '已应用但不在试点项目清单'), disabled), true)}
+      </div></div>`;
+    }
+
+    function baseInfoForm(readonly = false) {
+      const disabled = readonly ? 'disabled' : '';
+      const operationsDetail = state.page === 'opsApplicationDetail';
+      const displayBatch = operationsDetail ? '2025年度第一批智能建造技术装备目录申报' : '2025年度第二批智能建造技术装备目录申报';
+      const displayNo = operationsDetail ? 'ZNJZ-SB-2025-01-000082' : 'ZNJZ-SB-2025-02-000126';
+      const displayStatus = operationsDetail ? state.specialStatus : state.appMode === 'view' ? '已提交' : state.appMode === 'editSubmitted' ? '编辑中' : '草稿';
+      return `<div class="section"><div class="section-title"><h2>申报单位基础信息</h2></div>
+        <div class="form-grid">
+          ${field('申报批次', textInput(displayBatch, '', 'readonly'), true)}
+          ${field('申报编号', textInput(displayNo, '', 'readonly'))}
+          ${field('申报状态', textInput(displayStatus, '', 'readonly'))}
+          ${field('申报单位名称', textInput('中建三局信息科技有限公司', '', disabled), true)}
+          ${field('统一社会信用代码', textInput('91420100MA49EXAMPLE', '', disabled), true)}
+          ${field('所在市州', selectInput(option('wuhan', '武汉市', true) + option('yichang', '宜昌市') + option('xiangyang', '襄阳市'), disabled), true)}
+          ${field('联系人姓名', textInput('幸建清', '', disabled), true)}
+          ${field('联系电话', textInput('13800000000', '', disabled), true)}
+          ${field('邮箱', textInput('contact@example.com', '', disabled))}
+          <div class="field span-2">${requiredLabel('填报类型', true)}<div class="radio-row"><label><input type="radio" name="fillType" value="project" ${state.fillType === 'project' ? 'checked' : ''} ${disabled} onchange="setFillType('project')">项目填报</label><label><input type="radio" name="fillType" value="institution" ${state.fillType === 'institution' ? 'checked' : ''} ${disabled} onchange="setFillType('institution')">科研机构、协会、学会填报</label></div></div>
+          ${state.fillType === 'institution' ? `${field('单位类型', selectInput(option('research', '科研机构', true) + option('association', '行业协会') + option('society', '行业学会') + option('other', '其他'), `${disabled} onchange="toggleUnitTypeOther(this.value)"`), true)}${field('单位类型其他说明', textInput('', '选择“其他”时必填', `${disabled} id="unitTypeOther" disabled`))}` : ''}
+        </div>
+      </div>${state.fillType === 'project' ? projectBaseSection(readonly) : ''}`;
+    }
+
+    function itemListStep(readonly = false) {
+      const context = state.fillType === 'project' ? `<div class="project-summary"><div class="project-summary-item">当前项目<strong>武汉中心项目</strong></div><div class="project-summary-item">项目类型<strong>房屋建筑</strong></div><div class="project-summary-item">项目地址<strong>武汉市江汉区建设大道188号</strong></div><div class="project-summary-item">试点情况<strong>省级试点项目</strong></div></div>` : `<div class="project-summary"><div class="project-summary-item">填报单位<strong>中建三局信息科技有限公司</strong></div><div class="project-summary-item">单位类型<strong>科研机构</strong></div></div>`;
+      return `${context}<div class="section"><div class="section-title"><h2>技术／装备申报条目</h2>${readonly ? '' : `<button class="btn primary" onclick="openItemEditor('add')">＋ 新增条目</button>`}</div>
+        <div class="section-desc">${state.fillType === 'project' ? '以下条目均归属于当前项目，不需要再选择或关联项目。' : '一张单位申报单可以填写多条技术或装备。'}申报截止后每个条目生成一张独立审批单。</div>
+        <div class="table-wrap"><table><thead><tr><th>序号</th><th>类型</th><th>技术／装备名称</th><th>品牌／服务商</th><th>效益分析</th><th>自推荐结论</th><th>证明材料</th><th>完整性</th><th>操作</th></tr></thead><tbody>
+          <tr><td>1</td><td>装备</td><td><span class="text-link" onclick="openItemEditor('view')">智能施工升降机协同控制装备</span></td><td>智造链科技</td><td>2 组</td><td>可推广、行业领先</td><td>2 份</td><td>${tag('已确认')}</td><td><div class="action-cell"><button class="btn link" onclick="openItemEditor('${readonly ? 'view' : 'edit'}')">${readonly ? '查看' : '编辑'}</button>${readonly ? '' : `<button class="btn link" onclick="copyItem()">复制</button><button class="btn link danger" onclick="confirmItemDelete()">删除</button>`}</div></td></tr>
+          <tr><td>2</td><td>技术</td><td>施工现场多源数据融合分析技术</td><td>中建三局信息科技有限公司</td><td>1 组</td><td>可推广</td><td>${state.itemsComplete ? '1 份' : '0 份'}</td><td>${state.itemsComplete ? tag('已确认') : '<span class="status orange">待完善</span>'}</td><td><div class="action-cell"><button class="btn link" onclick="openItemEditor('${readonly ? 'view' : 'edit'}')">${readonly ? '查看' : '编辑'}</button>${readonly ? '' : `<button class="btn link" onclick="copyItem()">复制</button><button class="btn link danger" onclick="confirmItemDelete()">删除</button>`}</div></td></tr>
+        </tbody></table></div>
+        ${readonly || state.itemsComplete ? '' : `<div class="notice warning">条目 2 尚未上传完整应用证明材料，当前申报单不能正式提交。</div>`}
+      </div>`;
+    }
+
+    function sealStep(readonly = false) {
+      return `<div class="section"><div class="section-title"><h2>申报书生成与盖章</h2></div>
+        <div class="notice info">申报书按“项目基本信息＋技术／装备分表1至N”生成。操作顺序：确认申报内容 → 生成申报书 PDF → 下载线下盖章 → 扫描为 PDF 上传。修改任何项目或条目字段后，原盖章件自动失效。</div>
+        <div class="description-list">
+          <div class="label">当前申报版本</div><div>V3（最后生成时间：2026-08-20 15:38）</div>
+          <div class="label">申报书状态</div><div>${state.sealGenerated ? tag('已确认') : `<span class="status gray">未生成</span>`}　${state.sealGenerated ? '智能建造技术装备申报书_V3.pdf' : '请先生成申报书'}</div>
+          <div class="label">盖章件状态</div><div>${state.sealValid ? tag('已提交') : `<span class="status red">已失效／未上传</span>`}　${state.sealFile || '—'}</div>
+          <div class="label">盖章落款</div><div>牵头填报单位盖章（可用项目部代章）；联系人：幸建清；联系电话：13800000000</div>
+        </div>
+        ${readonly ? '' : `<div class="page-actions" style="justify-content:flex-start;margin:16px 12px"><button class="btn primary" onclick="generateDeclaration()">生成申报书</button><button class="btn" onclick="downloadDeclaration()" ${state.sealGenerated ? '' : 'disabled'}>下载申报书</button><label class="btn" style="cursor:pointer">上传盖章PDF<input type="file" accept=".pdf" style="display:none" onchange="uploadSeal(event)"></label></div>`}
+      </div>`;
+    }
+
+    function previewStep() {
+      return `<div class="section"><div class="section-title"><h2>申报信息预览</h2></div>
+        <div class="notice warning">提交前请确认单位信息、项目资料、2条技术／装备信息及证明材料真实完整。提交后系统记录提交人、提交时间和版本。</div>
+        <div class="description-list">
+          <div class="label">申报批次</div><div>2025年度第二批智能建造技术装备目录申报</div>
+          <div class="label">申报单位</div><div>中建三局信息科技有限公司（武汉市）</div>
+          <div class="label">填报类型</div><div>${state.fillType === 'project' ? '项目填报' : '科研机构、协会、学会填报'}</div>
+          ${state.fillType === 'project' ? '<div class="label">项目名称</div><div>武汉中心项目（房屋建筑／省级试点项目）</div><div class="label">项目地址</div><div>湖北省武汉市江汉区建设大道188号</div>' : ''}
+          <div class="label">申报条目</div><div>2 条：装备 1 条、技术 1 条</div>
+          <div class="label">效益分析</div><div>共3组：条目1为2组，条目2为1组</div>
+          <div class="label">证明材料</div><div>条目1：2份；条目2：${state.itemsComplete ? '1份' : '0份（待补充）'}</div>
+          <div class="label">预计审批单</div><div>2张；每个技术／装备条目生成一张独立审批单</div>
+          <div class="label">盖章申报书</div><div>${state.sealValid ? state.sealFile : '当前版本无有效盖章件'}</div>
+        </div>
+        <div class="split-preview"><strong>拆分预览：</strong>智能施工升降机协同控制装备审批单、施工现场多源数据融合分析技术审批单。两张审批单均自动带入同一份“武汉中心项目”基本资料。</div>
+        <label class="check-row" style="padding:10px 12px"><input type="checkbox" id="truthCheck">本人确认所填信息和上传材料真实、准确、完整，并同意提交后按条目进入评审流程。</label>
+      </div>`;
+    }
+
+    function applicationPage() {
+      const readonly = state.appMode === 'view';
+      const titles = ['填写申报单', '填写申报单', '填写申报单', '申报预览'];
+      let stepContent = state.appStep === 0 ? baseInfoForm(readonly) : state.appStep === 1 ? itemListStep(readonly) : state.appStep === 2 ? sealStep(readonly) : previewStep();
+      const left = `<button class="btn" onclick="navigate('enterpriseList')">返回列表</button>${readonly ? '' : `<button class="btn" onclick="saveDraft()">暂存</button>`}`;
+      const right = `${state.appStep > 0 ? `<button class="btn" onclick="setAppStep(${state.appStep - 1})">上一步</button>` : ''}${state.appStep < 3 ? `<button class="btn primary" onclick="setAppStep(${state.appStep + 1})">下一步</button>` : readonly ? '' : `<button class="btn primary" onclick="submitApplication()">确认提交申报</button>`}`;
+      return pageHead(`${titles[state.appStep]} <span class="version-chip">装备申报原型 v3.0</span>`, `智能建造技术装备申报　›　<span>${readonly ? '查看申报单' : '申报单填写'}</span>`, readonly ? `<button class="btn" onclick="navigate('enterpriseList')">返回</button>` : '') + `
+        <div class="summary-bar"><div class="summary-item">批次状态<strong>进行中</strong></div><div class="summary-item">申报截止<strong>2026-08-31 18:00</strong></div><div class="summary-item">申报状态<strong>${readonly ? tag('已提交') : tag(state.appMode === 'editSubmitted' ? '编辑中' : '草稿')}</strong></div><div class="summary-item">当前版本<strong>V3</strong></div></div>
+        ${applicationSteps()}${stepContent}
+        <div class="sticky-actions"><div>${left}</div><div>${right}</div></div>`;
+    }
+
+    function otherInputToggle(id, checked) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !checked);
+    }
+    function toggleConditionalInput(id, enabled) {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !enabled;
+    }
+    function toggleUnitTypeOther(value) { toggleConditionalInput('unitTypeOther', value === 'other'); }
+
+    function benefitBlockV3(index, readonly = false) {
+      const disabled = readonly ? 'disabled' : '';
+      const score = index === 1 ? 9 : 7;
+      return `<div class="benefit-card"><div class="benefit-head"><h3>效益分析 ${index}</h3>${readonly || state.benefitCount <= 1 ? '' : `<button class="btn link danger" onclick="removeBenefit(${index})">删除本组</button>`}</div><div class="form-grid two">
+        <div class="field span-2">${requiredLabel('效益类别', true)}<div class="check-row"><label><input type="checkbox" checked ${disabled}>提品质</label><label><input type="checkbox" ${index === 1 ? 'checked' : ''} ${disabled}>降成本</label><label><input type="checkbox" checked ${disabled}>增效率</label><label><input type="checkbox" ${index === 1 ? 'checked' : ''} ${disabled}>保安全</label><label><input type="checkbox" ${disabled}>减排放</label><label><input type="checkbox" ${disabled}>争前沿</label></div></div>
+        <div class="field span-2">${requiredLabel('定性评估效益完成度', true)}<div class="score-control"><span>没有效果</span><input type="range" min="1" max="10" value="${score}" ${disabled} oninput="updateScore(this,'scoreV3${index}')"><span id="scoreV3${index}" class="score-value">${score}</span><span>效果显著</span></div></div>
+        ${field('定量测算效益成果', textarea(index === 1 ? '平均候梯时间降低约18%，设备空载运行次数降低约12%。' : '无证操作告警处置及时率提升至98%。', '请输入可量化的效益成果', disabled), true)}
+        ${field('具体说明分析测算方法', textarea('对比应用前后连续30日设备运行日志和项目管理记录。', '请说明数据来源、统计口径和测算过程', disabled), true)}
+      </div></div>`;
+    }
+
+    function itemEditorPage() {
+      const readonly = state.itemMode === 'view';
+      const disabled = readonly ? 'disabled' : '';
+      const sourceOptions = option('domestic', '国内自主研发', true) + option('import', '国外原装引进') + option('redevelop', '国外引进后二次开发') + option('other', '其他');
+      const context = state.fillType === 'project' ? `<div class="project-summary"><div class="project-summary-item">所属项目<strong>武汉中心项目</strong></div><div class="project-summary-item">项目类型<strong>房屋建筑</strong></div><div class="project-summary-item">施工单位<strong>中建三局集团有限公司</strong></div><div class="project-summary-item">试点情况<strong>省级试点项目</strong></div></div>` : `<div class="project-summary"><div class="project-summary-item">填报单位<strong>中建三局信息科技有限公司</strong></div><div class="project-summary-item">单位类型<strong>科研机构</strong></div></div>`;
+      return pageHead(readonly ? '查看技术／装备条目' : state.itemMode === 'add' ? '新增技术／装备条目' : '编辑技术／装备条目', `智能建造技术装备申报　›　申报单　›　<span>技术／装备条目</span>`, `<button class="btn" onclick="returnFromItem()">返回申报单</button>`) + `
+        ${context}
+        <div class="notice info">${state.fillType === 'project' ? '本条目直接归属于“武汉中心项目”，无需选择、关联或复用其他项目。' : '本条目归属于当前科研机构、协会或学会申报单。'}申报截止后本条目独立生成一张审批单。</div>
+        <div class="section"><div class="section-title"><h2>技术介绍</h2></div><div class="form-grid">
+          <div class="field">${requiredLabel('申报对象类型', true)}<div class="radio-row"><label><input type="radio" name="objectType" checked ${disabled}>装备</label><label><input type="radio" name="objectType" ${disabled}>技术</label></div></div>
+          ${field('技术／装备名称', textInput(state.itemMode === 'add' ? '' : '智能施工升降机协同控制装备', '请输入名称', disabled), true)}
+          ${field('产品品牌或服务商名称', textInput('智造链科技', '请输入品牌、生产单位或服务商', disabled), true)}
+          ${field('核心技术／装备来源', selectInput(sourceOptions, `${disabled} onchange="toggleSourceOther(this.value)"`), true)}
+          ${field('其他来源说明', textInput('', '选择“其他”时必填', `${disabled} id="sourceOther" disabled`))}
+        </div></div>
+        ${state.fillType === 'project' ? `<div class="section"><div class="section-title"><h2>应用情况</h2></div><div class="form-grid">
+          ${field('应用场景', textarea('用于施工升降机智能调度、人员识别、楼层呼叫、运行监测和安全联锁。', '请说明在当前项目中的具体应用场景', disabled), true, 'span-3')}
+          <div class="field span-3">${requiredLabel('操作人员', true)}<div class="check-row"><label><input type="checkbox" checked ${disabled}>建筑工人</label><label><input type="checkbox" checked ${disabled}>专项技术服务人员</label><label><input type="checkbox" ${disabled}>特种作业人员</label><label><input type="checkbox" checked ${disabled}>项目管理人员</label><label><input type="checkbox" ${disabled}>其他</label></div></div>
+          ${field('投入产品台（套）数', `<div class="input-group">${textInput('6', '请输入', `type="number" min="0" ${disabled}`)}<span class="input-addon">台（套）</span></div>`, true)}
+          ${field('完成工程量', textInput('85000 m²', '请输入工程量及单位', disabled), true)}
+          ${field('应用占比', `<div class="input-group">${textInput('82', '0-100', `type="number" min="0" max="100" ${disabled}`)}<span class="input-addon">%</span></div>`, true)}
+          ${field('项目端增量成本投入', `<div class="input-group">${textInput('35', '请输入', `type="number" min="0" step="0.01" ${disabled}`)}<span class="input-addon">万元</span></div>`, true)}
+          <div class="field span-2">${requiredLabel('财务方式', true)}<div class="check-row"><label><input type="checkbox" ${disabled}>定额成本列支</label><label><input type="checkbox" checked ${disabled}>项目自筹资金</label><label><input type="checkbox" checked ${disabled}>单位统筹</label><label><input type="checkbox" ${disabled}>外单位赞助</label><label><input type="checkbox" ${disabled}>其他</label></div></div>
+        </div></div>` : `<div class="section"><div class="section-title"><h2>应用情况</h2></div><div class="form-grid">
+          ${field('应用场景', textarea('面向施工企业、项目管理人员和一线建筑工人的智能施工管理。', '请输入应用场景', disabled), true, 'span-3')}
+          ${field('主要受益对象', textarea('施工企业、项目管理人员及一线建筑工人。', '请说明主要受益对象', disabled), true, 'span-2')}
+          ${field('投入产品台（套）数', `<div class="input-group">${textInput('6', '', `type="number" min="0" ${disabled}`)}<span class="input-addon">台（套）</span></div>`, true)}
+          ${field('资金来源', textarea('单位自有资金、科研经费。', '请输入资金来源', disabled), true, 'span-3')}
+        </div></div>`}
+        <div class="section"><div class="section-title"><h2>效益分析</h2>${readonly ? '' : `<button class="btn primary" onclick="addBenefit()">＋ 新增效益分析</button>`}</div><div class="section-desc">有多种产出效益时可新增多组；每组分别填写效益类别、1至10分完成度、定量成果和测算方法。</div>${Array.from({length: state.benefitCount}, (_, i) => benefitBlockV3(i + 1, readonly)).join('')}</div>
+        <div class="section"><div class="section-title"><h2>结论建议</h2></div><div class="form-grid two">
+          <div class="field">${requiredLabel('是否推荐作为可推广实用技术', true)}<div class="radio-row"><label><input type="radio" name="recommendPromote" checked ${disabled}>是</label><label><input type="radio" name="recommendPromote" ${disabled}>否</label></div></div>
+          <div class="field">${requiredLabel('是否推荐作为行业领先技术', true)}<div class="radio-row"><label><input type="radio" name="recommendLead" checked ${disabled}>是</label><label><input type="radio" name="recommendLead" ${disabled}>否</label></div></div>
+          ${field('下一步改进提升空间', textarea('优化多设备协同调度算法，补充弱网环境下的离线运行能力。', '请填写后续改进方向', disabled), true, 'span-2')}
+          ${field('对行业主管部门的工作建议', textarea('建议制定智能施工升降机数据接口和应用评价标准。', '请填写政策、标准或推广方面建议', disabled), false, 'span-2')}
+        </div></div>
+        <div class="section"><div class="section-title"><h2>实际应用证明材料</h2></div><div class="notice info">每个条目至少上传一份能够证明实际应用的材料。本材料只在条目详情维护，附件及盖章步骤不再重复上传。</div>
+          ${readonly ? '' : `<label class="upload-box">点击选择证明材料<input type="file" accept=".pdf,.jpg,.jpeg,.png,.xlsx" multiple onchange="handleSupportUpload(event)"><span class="hint">支持 PDF、JPG、PNG、XLSX；原型不实际上传</span></label>`}
+          <div style="border:1px solid var(--line);margin-top:14px">${state.supportFiles.map((f, i) => `<div class="file-row"><div><span class="file-name">${f}</span><span class="file-meta">实际应用证明</span></div><div><button class="btn link" onclick="showToast('正在预览 ${f}')">预览</button><button class="btn link" onclick="showToast('已模拟下载 ${f}')">下载</button>${readonly ? '' : `<button class="btn link danger" onclick="removeSupportFile(${i})">删除</button>`}</div></div>`).join('') || '<div class="empty-inline" style="padding:24px;text-align:center;color:var(--muted)">尚未上传证明材料</div>'}</div>
+        </div>
+        <div class="sticky-actions"><div><button class="btn" onclick="returnFromItem()">取消／返回</button></div><div>${readonly ? '' : `<button class="btn" onclick="showToast('条目已暂存')">暂存条目</button><button class="btn primary" onclick="saveItem()">保存条目</button>`}</div></div>`;
+    }
+
+    function opsBatchListPage() {
+      return pageHead('智能建造技术装备申报批次', '政策管理　›　<span>申报批次管理</span>', `<button class="btn primary" onclick="openBatchModal()">＋ 新建批次</button>`) + `
+        <div class="filters">
+          ${field('申报批次', textInput('', '请输入批次名称'))}${field('发布状态', selectInput(option('', '请选择') + option('draft', '草稿') + option('published', '已发布')))}${field('时间状态', selectInput(option('', '请选择') + option('before', '未开始') + option('open', '进行中') + option('closed', '已截止')))}${field('申报时间', textInput('', '请选择日期范围'))}
+          <div class="filter-buttons"><button class="btn primary" onclick="searchList()">查询</button><button class="btn" onclick="resetFilters()">重置</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>批次名称</th><th>申报开始时间</th><th>申报截止时间</th><th>发布时间</th><th>发布状态</th><th>时间状态</th><th>申报单数</th><th>条目数</th><th>操作</th></tr></thead><tbody>
+          <tr><td><span class="text-link" onclick="navigate('opsApplicationList')">2026年度智能建造技术装备目录申报</span></td><td>2026-09-01 09:00</td><td>2026-09-30 18:00</td><td>—</td><td>${tag('草稿')}</td><td>${tag('未开始')}</td><td>0</td><td>0</td><td><div class="action-cell"><button class="btn link" onclick="openBatchModal('edit')">编辑</button><button class="btn link" onclick="confirmPublish()">发布</button><button class="btn link danger" onclick="confirmBatchDelete()">删除</button></div></td></tr>
+          <tr><td><span class="text-link" onclick="navigate('opsApplicationList')">2025年度第二批智能建造技术装备目录申报</span></td><td>2026-08-01 09:00</td><td>2026-08-31 18:00</td><td>2026-07-25 10:16</td><td>${tag('已发布')}</td><td>${tag('进行中')}</td><td>42</td><td>77</td><td><div class="action-cell"><button class="btn link" onclick="navigate('opsApplicationList')">查看申报</button><button class="btn link" onclick="openBatchModal('edit')">编辑</button><button class="btn link" onclick="showToast('进行中的批次暂不能拆分评审单')">拆分</button></div></td></tr>
+          <tr><td><span class="text-link" onclick="navigate('opsApplicationList')">2025年度第一批智能建造技术装备目录申报</span></td><td>2025-05-01 09:00</td><td>2025-05-31 18:00</td><td>2025-04-20 09:30</td><td>${tag('已发布')}</td><td><span class="status orange">已截止／待拆分</span></td><td>68</td><td>126</td><td><div class="action-cell"><button class="btn link" onclick="navigate('opsApplicationList')">查看申报</button><button class="btn link" onclick="openSplitModal()">拆分评审单</button></div></td></tr>
+        </tbody></table></div>${pagination(3)}`;
+    }
+
+    function opsApplicationListPage() {
+      return pageHead('智能建造技术装备申报单', '政策管理　›　智能建造技术装备申报　›　<span>申报单管理</span>', `<button class="btn" onclick="navigate('opsBatchList')">返回批次</button><button class="btn primary" onclick="openSplitModal()">拆分评审单</button>`) + `
+        <div class="summary-bar"><div class="summary-item">当前批次<strong>2025年度第一批智能建造技术装备目录申报</strong></div><div class="summary-item">业务阶段<strong>申报截止后、评审单拆分前</strong></div><div class="summary-item">特殊处理窗口<strong>${tag('待拆分')}</strong></div></div>
+        <div class="tabs"><button class="tab active">全部</button><button class="tab">待拆分</button><button class="tab">待单位确认</button><button class="tab">已拆分</button><button class="tab">已失效</button></div>
+        <div class="filters">
+          ${field('申报编号', textInput('', '请输入申报编号'))}${field('申报单位', textInput('', '请输入单位名称'))}${field('项目名称', textInput('', '请输入项目名称'))}${field('填报类型', selectInput(option('', '请选择') + option('project', '项目填报') + option('institution', '科研机构、协会、学会填报')))}${field('所在市州', selectInput(option('', '请选择') + option('wuhan', '武汉市') + option('yichang', '宜昌市')))}
+          <div class="filter-buttons"><button class="btn primary" onclick="searchList()">查询</button><button class="btn" onclick="resetFilters()">重置</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>申报编号</th><th>申报单位</th><th>项目名称</th><th>填报类型</th><th>条目数</th><th>所在市州</th><th>联系人</th><th>联系电话</th><th>最后提交时间</th><th>申报状态</th><th>操作</th></tr></thead><tbody>
+          <tr><td>ZNJZ-SB-2025-01-000082</td><td>中建三局信息科技有限公司</td><td>武汉中心项目</td><td>项目填报</td><td>2</td><td>武汉市</td><td>幸建清</td><td>13800000000</td><td>2025-05-30 16:18</td><td>${tag(state.specialStatus)}</td><td><div class="action-cell"><button class="btn link" onclick="openOpsApplication('view')">查看</button><button class="btn link" onclick="openOpsApplication('special')">特殊处理</button><button class="btn link danger" onclick="confirmOpsDelete()">删除</button></div></td></tr>
+          <tr><td>ZNJZ-SB-2025-01-000091</td><td>湖北建科智能装备有限公司</td><td>宜昌科创中心项目</td><td>项目填报</td><td>1</td><td>宜昌市</td><td>张工</td><td>13900000000</td><td>2025-05-31 14:50</td><td><span class="status orange">待单位确认</span></td><td><div class="action-cell"><button class="btn link" onclick="openOpsApplication('view')">查看</button><button class="btn link" onclick="showConfirmDiff()">确认进度</button></div></td></tr>
+          <tr><td>ZNJZ-SB-2025-01-000105</td><td>武汉数字建造研究院</td><td>—</td><td>科研机构填报</td><td>3</td><td>武汉市</td><td>李老师</td><td>027-88886666</td><td>2025-05-31 17:22</td><td>${tag('已拆分')}</td><td><div class="action-cell"><button class="btn link" onclick="openOpsApplication('view')">查看</button><button class="btn link" onclick="navigate('reviewList')">查看评审单</button></div></td></tr>
+        </tbody></table></div>${pagination(3)}`;
+    }
+
+    function opsApplicationDetailPage() {
+      const special = state.appMode === 'special';
+      return pageHead(special ? '申报单特殊处理' : '申报单详情', '申报单管理　›　<span>ZNJZ-SB-2025-01-000082</span>', `<button class="btn" onclick="navigate('opsApplicationList')">返回</button>`) + `
+        <div class="notice ${special ? 'warning' : 'info'}">${special ? '当前处于“申报截止后、评审单拆分前”。运营可依据单位材料增、改、删，但必须填写原因；修改完成后需申报单位确认，涉及申报书内容时原盖章件自动失效。' : '该申报单已锁定最后一次成功提交版本。运营可查看版本、附件、操作记录和评审拆分情况。'}</div>
+        <div class="summary-bar"><div class="summary-item">申报状态<strong>${tag(state.specialStatus)}</strong></div><div class="summary-item">有效版本<strong>V3</strong></div><div class="summary-item">申报条目<strong>2 条</strong></div><div class="summary-item">盖章件<strong>${state.sealValid ? '有效' : '已失效'}</strong></div></div>
+        ${baseInfoForm(!special)}
+        ${itemListStep(!special)}
+        ${sealStep(true)}
+        <div class="section"><div class="section-title"><h2>版本与操作记录</h2></div><div class="table-wrap"><table><thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>原因／说明</th><th>版本</th></tr></thead><tbody>
+          <tr><td>2025-05-30 16:18</td><td>幸建清</td><td>正式提交</td><td>提交成功</td><td>V3</td></tr><tr><td>2025-05-28 10:22</td><td>幸建清</td><td>重新提交</td><td>补充第二项技术材料</td><td>V2</td></tr><tr><td>2025-05-20 09:10</td><td>幸建清</td><td>首次提交</td><td>—</td><td>V1</td></tr>
+        </tbody></table></div></div>
+        <div class="sticky-actions"><div><button class="btn" onclick="navigate('opsApplicationList')">返回列表</button></div><div>${special ? `<button class="btn danger" onclick="confirmOpsDelete()">删除整张申报单</button><button class="btn" onclick="openReasonModal()">保存特殊修改</button><button class="btn primary" onclick="openSplitModal()">校验并拆分</button>` : `<button class="btn primary" onclick="openSplitModal()">拆分评审单</button>`}</div></div>`;
+    }
+
+    function reviewListPage() {
+      const reviewer = state.portal === 'reviewer';
+      return pageHead(reviewer ? '我的评审' : '智能建造技术装备评审单', `${reviewer ? '评审工作台' : '政策管理'}　›　<span>${reviewer ? '我的评审' : '评审单管理'}</span>`, reviewer ? '' : `<button class="btn" onclick="navigate('opsApplicationList')">查看申报单</button>`) + `
+        <div class="tabs"><button class="tab active">全部</button><button class="tab">待初审</button><button class="tab">待终审</button><button class="tab">评审完成</button></div>
+        <div class="filters">${field('评审单编号', textInput('', '请输入编号'))}${field('申报单位', textInput('', '请输入单位名称'))}${field('技术／装备名称', textInput('', '请输入名称'))}${field('所在市州', selectInput(option('', '请选择') + option('wuhan', '武汉市') + option('yichang', '宜昌市')))}<div class="filter-buttons"><button class="btn primary" onclick="searchList()">查询</button><button class="btn" onclick="resetFilters()">重置</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>评审单编号</th><th>技术／装备名称</th><th>项目名称</th><th>申报单位</th><th>所在市州</th><th>评审状态</th><th>初审结果</th><th>终审结果</th><th>更新时间</th><th>操作</th></tr></thead><tbody>
+          <tr><td>ZNJZ-PS-2025-01-00000126</td><td>智能施工升降机协同控制装备</td><td>武汉中心项目</td><td>中建三局信息科技有限公司</td><td>武汉市</td><td>${tag(state.reviewStatus)}</td><td>—</td><td>—</td><td>2025-06-01 10:20</td><td><div class="action-cell"><button class="btn link" onclick="openReviewDetail('${reviewer ? 'review' : 'view'}')">${reviewer ? '评审' : '查看'}</button>${reviewer ? '' : `<button class="btn link" onclick="openReviewDetail('review')">代入评审视图</button>`}</div></td></tr>
+          <tr><td>ZNJZ-PS-2025-01-00000127</td><td>施工现场多源数据融合分析技术</td><td>武汉中心项目</td><td>中建三局信息科技有限公司</td><td>武汉市</td><td>${tag('待终审')}</td><td>建议列入可推广目录</td><td>—</td><td>2025-06-05 09:12</td><td><div class="action-cell"><button class="btn link" onclick="openReviewDetail('${reviewer ? 'review' : 'view'}')">${reviewer ? '评审' : '查看'}</button></div></td></tr>
+          <tr><td>ZNJZ-PS-2025-01-00000104</td><td>建筑机器人集群调度平台</td><td>—</td><td>武汉数字建造研究院</td><td>武汉市</td><td>${tag('评审完成')}</td><td>建议列入领先技术目录</td><td>建议列入领先技术目录</td><td>2025-06-08 15:40</td><td><div class="action-cell"><button class="btn link" onclick="openReviewDetail('view')">查看</button>${reviewer ? '' : `<button class="btn link" onclick="openReviewCorrection()">异常更正</button>`}</div></td></tr>
+        </tbody></table></div>${pagination(3)}`;
+    }
+
+    function reviewDetailPage() {
+      const canReview = state.appMode === 'review' && state.reviewStatus !== '评审完成';
+      return pageHead(canReview ? '技术／装备审批单评审' : '技术／装备审批单详情', `评审单管理　›　<span>ZNJZ-PS-2025-01-00000126</span>`, `<button class="btn" onclick="navigate('reviewList')">返回</button>`) + `
+        <div class="summary-bar"><div class="summary-item">审批颗粒度<strong>技术／装备条目</strong></div><div class="summary-item">所属项目<strong>武汉中心项目</strong></div><div class="summary-item">评审状态<strong>${tag(state.reviewStatus)}</strong></div><div class="summary-item">材料版本<strong>申报 V3</strong></div></div>
+        <div class="notice info">该审批单由“武汉中心项目”下的一条技术／装备生成。项目资料作为公共信息自动带入，评审结论只作用于当前条目。</div>
+        <div class="section"><div class="section-title"><h2>申报单位基础信息</h2></div><div class="description-list"><div class="label">申报单位</div><div>中建三局信息科技有限公司</div><div class="label">统一社会信用代码</div><div>91420100MA49EXAMPLE</div><div class="label">所在市州</div><div>武汉市</div><div class="label">联系人／电话</div><div>幸建清／13800000000</div></div></div>
+        <div class="section"><div class="section-title"><h2>项目基本信息</h2></div><div class="description-list"><div class="label">项目名称／类型</div><div>武汉中心项目／房屋建筑</div><div class="label">项目地址</div><div>湖北省武汉市江汉区建设大道188号</div><div class="label">建设单位</div><div>武汉中心建设有限公司</div><div class="label">设计单位</div><div>中南建筑设计院股份有限公司</div><div class="label">施工单位</div><div>中建三局集团有限公司</div><div class="label">规模／投资额</div><div>18.50万平方米／126000万元</div><div class="label">工期</div><div>2025-03-01 至 2027-06-30</div><div class="label">组织模式／试点</div><div>工程总承包（EPC）／省级试点项目</div></div></div>
+        <div class="section"><div class="section-title"><h2>技术／装备条目信息</h2></div><div class="description-list"><div class="label">类型</div><div>装备</div><div class="label">名称</div><div>智能施工升降机协同控制装备</div><div class="label">品牌／服务商</div><div>智造链科技</div><div class="label">核心来源</div><div>国内自主研发</div><div class="label">应用场景</div><div>施工升降机智能调度、人员识别、楼层呼叫、运行监测和安全联锁。</div><div class="label">操作人员</div><div>建筑工人、专项技术服务人员、项目管理人员</div><div class="label">投入及覆盖情况</div><div>6台（套）；完成工程量85000m²；应用占比82%</div><div class="label">增量成本／财务方式</div><div>35万元／项目自筹资金、单位统筹</div></div></div>
+        <div class="section"><div class="section-title"><h2>效益分析与结论建议</h2></div><div class="description-list"><div class="label">效益分析1</div><div>提品质、降成本、增效率、保安全；定性评估9/10；平均候梯时间降低约18%</div><div class="label">效益分析2</div><div>保安全；定性评估7/10；无证操作告警处置及时率提升至98%</div><div class="label">企业自推荐</div><div>推荐作为可推广实用技术；推荐作为行业领先技术</div><div class="label">改进提升空间</div><div>优化多设备协同调度算法，补充弱网环境下离线运行能力。</div><div class="label">对主管部门建议</div><div>建议制定智能施工升降机数据接口和应用评价标准。</div></div></div>
+        <div class="section"><div class="section-title"><h2>附件材料</h2></div><div style="border:1px solid var(--line)"><div class="file-row"><div><span class="file-name">智能建造技术装备申报书_V3_盖章.pdf</span><span class="file-meta">盖章申报书</span></div><div><button class="btn link" onclick="showToast('正在预览盖章申报书')">预览</button><button class="btn link" onclick="showToast('已模拟下载')">下载</button></div></div><div class="file-row"><div><span class="file-name">智能施工装备应用检测报告.pdf</span><span class="file-meta">实际应用证明</span></div><div><button class="btn link" onclick="showToast('正在预览检测报告')">预览</button><button class="btn link" onclick="showToast('已模拟下载')">下载</button></div></div></div></div>
+        <div class="section"><div class="section-title"><h2>${canReview ? '填写评审意见' : '评审记录'}</h2></div>${canReview ? `<div class="form-grid two"><div class="field span-2">${requiredLabel('评审结果', true)}<div class="radio-row"><label><input type="radio" name="reviewResult" value="reject">不推荐</label><label><input type="radio" name="reviewResult" value="promote">建议列入可推广目录</label><label><input type="radio" name="reviewResult" value="leading">建议列入领先技术目录</label></div></div>${field('评审理由', textarea('', '请说明评审依据和理由，建议20至1000字'), true, 'span-2')}</div>` : `<div class="description-list"><div class="label">初审结果</div><div>建议列入领先技术目录</div><div class="label">初审理由</div><div>实际应用与效益证明完整，具备推广价值。</div><div class="label">终审结果</div><div>待评审</div></div>`}</div>
+        <div class="sticky-actions"><div><button class="btn" onclick="navigate('reviewList')">返回列表</button></div><div>${canReview ? `<button class="btn" onclick="saveReviewDraft()">暂存意见</button><button class="btn primary" onclick="submitReview()">提交评审结果</button>` : state.portal === 'operations' ? `<button class="btn" onclick="openReviewCorrection()">异常更正</button>` : ''}</div></div>`;
+    }
+
+    function reviewerConfigPage() {
+      return pageHead('评审人员配置', '政策管理　›　智能建造技术装备申报　›　<span>评审人员配置</span>', `<button class="btn primary" onclick="openReviewerModal()">＋ 新增配置</button>`) + `
+        <div class="notice info">初审人员按“批次＋市州”配置；终审人员按批次配置。同一级可配置多人，但同一评审单由第一位成功提交结果的评审人完成。</div>
+        <div class="filters">${field('申报批次', selectInput(option('b1', '2025年度第一批', true) + option('b2', '2025年度第二批')))}${field('评审级别', selectInput(option('', '请选择') + option('initial', '市州初审') + option('final', '省级终审')))}${field('所在市州', selectInput(option('', '请选择') + option('wuhan', '武汉市') + option('yichang', '宜昌市')))}${field('人员姓名', textInput('', '请输入姓名'))}<div class="filter-buttons"><button class="btn primary" onclick="searchList()">查询</button><button class="btn" onclick="resetFilters()">重置</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>申报批次</th><th>评审级别</th><th>所在市州</th><th>评审人员</th><th>所属组织</th><th>启用状态</th><th>更新时间</th><th>操作</th></tr></thead><tbody>
+          <tr><td>2025年度第一批</td><td>市州初审</td><td>武汉市</td><td>王评委、周评委</td><td>武汉市住建部门</td><td>${tag('已确认')}</td><td>2025-05-25 10:20</td><td><button class="btn link" onclick="openReviewerModal('edit')">编辑</button><button class="btn link danger" onclick="confirmGeneric('停用配置','停用后，该人员将不能继续领取新的评审任务。','配置已停用')">停用</button></td></tr>
+          <tr><td>2025年度第一批</td><td>省级终审</td><td>全部市州</td><td>赵评委、钱评委</td><td>省住建部门</td><td>${tag('已确认')}</td><td>2025-05-25 10:35</td><td><button class="btn link" onclick="openReviewerModal('edit')">编辑</button><button class="btn link danger" onclick="confirmGeneric('停用配置','停用后，该人员将不能继续领取新的评审任务。','配置已停用')">停用</button></td></tr>
+          ${state.addedConfig ? `<tr><td>2025年度第一批</td><td>市州初审</td><td>宜昌市</td><td>陈评委</td><td>宜昌市住建部门</td><td>${tag('已确认')}</td><td>刚刚</td><td><button class="btn link" onclick="openReviewerModal('edit')">编辑</button></td></tr>` : ''}
+        </tbody></table></div>${pagination(state.addedConfig ? 3 : 2)}`;
+    }
+
+    function publicListPage() {
+      return pageHead('智能建造技术装备拟公示目录', '政策管理　›　智能建造技术装备申报　›　<span>拟公示目录</span>', `<button class="btn" onclick="exportPublic('xlsx')">导出 Excel</button><button class="btn primary" onclick="openPublicRecordModal()">登记人工公示</button>`) + `
+        <div class="notice info">本期公示由运营人员导出拟公示目录后，人工搬运至湖北省住房和城乡建设厅官网。系统记录导出及公示登记信息。</div>
+        <div class="filters">${field('申报批次', selectInput(option('b1', '2025年度第一批', true)))}${field('目录建议', selectInput(option('', '请选择') + option('promote', '建议列入可推广目录') + option('leading', '建议列入领先技术目录')))}${field('技术／装备名称', textInput('', '请输入名称'))}${field('申报单位', textInput('', '请输入单位名称'))}<div class="filter-buttons"><button class="btn primary" onclick="searchList()">查询</button><button class="btn" onclick="resetFilters()">重置</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>序号</th><th>评审单编号</th><th>类型</th><th>技术／装备名称</th><th>申报单位</th><th>所在市州</th><th>最终结果</th><th>公示状态</th><th>操作</th></tr></thead><tbody>
+          <tr><td>1</td><td>ZNJZ-PS-2025-01-00000104</td><td>技术</td><td>建筑机器人集群调度平台</td><td>武汉数字建造研究院</td><td>武汉市</td><td>建议列入领先技术目录</td><td><span class="status orange">待公示</span></td><td><button class="btn link" onclick="openReviewDetail('view')">查看</button></td></tr>
+          <tr><td>2</td><td>ZNJZ-PS-2025-01-00000118</td><td>装备</td><td>智能混凝土布料装备</td><td>湖北智能装备有限公司</td><td>宜昌市</td><td>建议列入可推广目录</td><td><span class="status orange">待公示</span></td><td><button class="btn link" onclick="openReviewDetail('view')">查看</button></td></tr>
+        </tbody></table></div>${pagination(2)}`;
+    }
+
+    function renderPage() {
+      let content = '';
+      if (state.page === 'enterpriseList') content = enterpriseListPage();
+      else if (state.page === 'applicationEditor') content = applicationPage();
+      else if (state.page === 'itemEditor') content = itemEditorPage();
+      else if (state.page === 'opsBatchList') content = opsBatchListPage();
+      else if (state.page === 'opsApplicationList') content = opsApplicationListPage();
+      else if (state.page === 'opsApplicationDetail') content = opsApplicationDetailPage();
+      else if (state.page === 'reviewList') content = reviewListPage();
+      else if (state.page === 'reviewDetail') content = reviewDetailPage();
+      else if (state.page === 'reviewerConfig') content = reviewerConfigPage();
+      else if (state.page === 'publicList') content = publicListPage();
+      document.getElementById('app').innerHTML = shell(content);
+      window.scrollTo(0, 0);
+    }
+
+    function navigate(page) { state.page = page; state.searchMessage = ''; state.orgOpen = false; renderPage(); }
+    function toggleOrgMenu(event) { event.stopPropagation(); state.orgOpen = !state.orgOpen; renderPage(); }
+    document.addEventListener('click', () => { if (state.orgOpen) { state.orgOpen = false; renderPage(); } });
+    function switchPortal(portal) { state.portal = portal; state.orgOpen = false; state.page = portal === 'enterprise' ? 'enterpriseList' : portal === 'operations' ? 'opsBatchList' : 'reviewList'; renderPage(); }
+    function showToast(message, error = false) { const root = document.getElementById('toastRoot'); root.innerHTML = `<div class="toast ${error ? 'error' : ''}">${message}</div>`; window.clearTimeout(showToast.timer); showToast.timer = window.setTimeout(() => root.innerHTML = '', 2600); }
+    function searchList() { state.searchMessage = '已按当前条件完成查询（原型数据未连接后台）'; renderPage(); }
+    function resetFilters() { state.searchMessage = '筛选条件已重置'; renderPage(); }
+
+    function openModal(title, body, footer, wide = false) { document.getElementById('modalRoot').innerHTML = `<div class="modal-mask" onclick="closeModal(event)"><div class="modal ${wide ? 'wide' : ''}" onclick="event.stopPropagation()"><div class="modal-head"><h3>${title}</h3><button class="modal-close" onclick="closeModal()">×</button></div><div class="modal-body">${body}</div><div class="modal-foot">${footer}</div></div></div>`; }
+    function closeModal(event) { if (!event || event.target.classList.contains('modal-mask')) document.getElementById('modalRoot').innerHTML = ''; }
+    function confirmGeneric(title, text, success, callback = null) { state.modalAction = callback; state.modalActionLabel = success; openModal(title, `<div class="confirm-icon">!</div><div class="confirm-text"><strong>${title}</strong>${text}</div>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="runModalAction()">确认</button>`); }
+    function runModalAction() { const cb = state.modalAction; const message = state.modalActionLabel; closeModal(); state.modalAction = null; if (typeof cb === 'function') cb(); showToast(message || '操作成功'); }
+
+    function startApplication(id) { state.currentApplication = id; state.appMode = 'edit'; state.appStep = 0; state.sealValid = false; state.sealGenerated = false; state.sealFile = ''; navigate('applicationEditor'); }
+    function openApplication(id, mode) { state.currentApplication = id; state.appMode = mode === 'view' ? 'view' : mode; state.appStep = 0; if (mode === 'editSubmitted') { state.sealValid = false; showToast('已进入编辑中状态；修改申报内容后原盖章件失效'); } navigate('applicationEditor'); }
+    function setAppStep(step) { state.appStep = step; renderPage(); }
+    function setFillType(type) { state.fillType = type; renderPage(); }
+    function saveDraft() { showToast('申报单已暂存；暂存内容不视为正式申报'); }
+    function generateDeclaration() { state.sealGenerated = true; state.sealValid = false; state.sealFile = ''; renderPage(); showToast('已生成当前版本申报书 PDF，请下载并线下盖章'); }
+    function downloadDeclaration() { showToast('已模拟下载：智能建造技术装备申报书_V3.pdf'); }
+    function uploadSeal(event) { const file = event.target.files[0]; if (!file) return; state.sealFile = file.name; state.sealValid = true; renderPage(); showToast('盖章申报书已上传并绑定当前版本'); }
+    function submitApplication() { const checked = document.getElementById('truthCheck')?.checked; if (!checked) { showToast('请先勾选真实性承诺', true); return; } if (!state.itemsComplete) { showToast('条目2尚未填写完整或缺少应用证明材料', true); return; } if (!state.sealValid) { showToast('当前版本缺少有效盖章申报书PDF', true); return; } confirmGeneric('确认提交申报', '本申报单包含1个项目和2个技术／装备条目。截止后将生成2张独立审批单，项目资料自动带入。确认提交当前版本吗？', '提交成功', () => { const row = state.enterpriseRows.find(r => r.id === state.currentApplication); if (row) { row.status = '已提交'; row.project = state.fillType === 'project' ? '武汉中心项目' : '—'; row.count = 2; } state.page = 'enterpriseList'; renderPage(); }); }
+    function confirmDeleteApplication(id) { confirmGeneric('删除申报单', '删除后，本次申报内容将失效。是否确认删除？', '申报单已删除', () => { const row = state.enterpriseRows.find(r => r.id === id); if (row) row.status = '已失效'; renderPage(); }); }
+    function confirmWithdraw(id) { confirmGeneric('撤回申报', '撤回后当前有效提交版本失效，申报单回到草稿；截止前可重新提交。', '申报已撤回', () => { const row = state.enterpriseRows.find(r => r.id === id); if (row) row.status = '草稿'; renderPage(); }); }
+    function cancelEditing(id) { const row = state.enterpriseRows.find(r => r.id === id); if (row) row.status = '已提交'; showToast('已取消未提交修改，继续使用上一正式版本'); renderPage(); }
+    function showReviewProgress() { openModal('评审进度', `<div class="timeline"><div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>申报单已拆分</strong><small>2024-10-21 09:30 · 生成1张评审单</small></div></div><div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>市州初审完成</strong><small>建议列入可推广目录 · 王评委 · 2024-10-28 14:12</small></div></div><div class="timeline-item"><div class="timeline-dot gray"></div><div class="timeline-content"><strong>等待省级终审</strong><small>评审结果提交后将在此展示</small></div></div></div>`, `<button class="btn primary" onclick="closeModal()">知道了</button>`); }
+
+    function openItemEditor(mode) { state.itemMode = mode; state.itemReturn = state.page; state.benefitCount = mode === 'add' ? 1 : 2; if (mode === 'add') state.supportFiles = []; navigate('itemEditor'); }
+    function returnFromItem() { navigate(state.itemReturn || 'applicationEditor'); }
+    function saveItem() { const target = state.itemReturn; state.itemsComplete = state.supportFiles.length > 0; state.sealValid = false; state.sealFile = ''; state.page = target; renderPage(); showToast('条目已保存；因申报内容变化，原盖章件已失效'); }
+    function updateScore(input, targetId) { const target = document.getElementById(targetId); if (target) target.textContent = input.value; }
+    function addBenefit() { state.benefitCount += 1; renderPage(); showToast('已新增一组效益分析'); }
+    function removeBenefit() { if (state.benefitCount > 1) state.benefitCount -= 1; renderPage(); }
+    function copyItem() { confirmGeneric('复制申报条目', '将在当前项目下复制条目基本信息、应用情况、效益分析和结论建议，但不会复制证明材料。复制后的条目独立保存。', '条目已复制'); }
+    function confirmItemDelete() { confirmGeneric('删除申报条目', '删除后该条目及条目与项目的应用信息将失效。', '条目已删除'); }
+    function toggleSourceOther(value) { const input = document.getElementById('sourceOther'); if (input) input.disabled = value !== 'other'; }
+    function handleSupportUpload(event) { const names = Array.from(event.target.files).map(f => f.name); state.supportFiles.push(...names); renderPage(); showToast(`已添加 ${names.length} 个文件`); }
+    function removeSupportFile(index) { state.supportFiles.splice(index, 1); renderPage(); showToast('附件已删除'); }
+
+    function openBatchModal(mode = 'add') { openModal(mode === 'edit' ? '编辑申报批次' : '新建申报批次', `<div class="form-grid two">${field('批次名称', textInput(mode === 'edit' ? '2026年度智能建造技术装备目录申报' : '', '请输入批次名称'), true, 'span-2')}${field('开始时间', textInput('2026-09-01T09:00', '', 'type="datetime-local"'), true)}${field('截止时间', textInput('2026-09-30T18:00', '', 'type="datetime-local"'), true)}${field('申报说明', textarea('企业或相关单位按要求提交智能建造技术、装备设施及证明材料。', '请输入申报说明'), true, 'span-2')}</div><div class="notice info">保存后批次为草稿，需点击“发布”后企业端才可见。</div>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="closeModal();showToast('批次已保存为草稿')">保存</button>`, true); }
+    function confirmPublish() { confirmGeneric('发布申报批次', '发布后企业端可查看该批次；到达开始时间后开放申报入口。', '批次已发布'); }
+    function confirmBatchDelete() { confirmGeneric('删除申报批次', '仅无申报数据的草稿批次允许删除。是否确认？', '批次已删除'); }
+    function openSplitModal() { openModal('拆分评审单', `<div class="notice warning">拆分后，每条有效申报条目生成一张独立评审单。请先确认没有待单位确认或材料异常的数据。</div><div class="description-list"><div class="label">申报单数</div><div>68 张</div><div class="label">有效条目数</div><div>126 条</div><div class="label">预计评审单</div><div>126 张</div><div class="label">待确认异常</div><div style="color:var(--danger)">1 张申报单</div></div><label class="check-row"><input type="checkbox" id="splitCheck">我已核对申报数据，确认执行拆分。</label>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="executeSplit()">确认拆分</button>`); }
+    function executeSplit() { if (!document.getElementById('splitCheck')?.checked) { showToast('请先勾选拆分确认', true); return; } closeModal(); state.specialStatus = '已拆分'; showToast('拆分完成，共生成126张评审单'); renderPage(); }
+    function openOpsApplication(mode) { state.appMode = mode; state.itemReturn = 'opsApplicationDetail'; navigate('opsApplicationDetail'); }
+    function confirmOpsDelete() { confirmGeneric('删除申报单', '该操作发生在申报截止后、评审单拆分前。删除后申报单变为已失效，必须填写处理原因并完整留痕。', '申报单已标记为失效'); }
+    function openReasonModal() { openModal('保存特殊修改', `<div class="notice warning">修改提交后将发送给申报单位确认；涉及申报书内容的字段变化会使原盖章件失效。</div>${field('操作类型', selectInput(option('edit', '修改', true) + option('add', '新增') + option('delete', '删除')), true)}<div style="height:14px"></div>${field('操作原因', textarea('', '请说明特殊处理依据、单位提供的材料及具体修改内容'), true)}`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveSpecialChange()">提交修改</button>`); }
+    function saveSpecialChange() { closeModal(); state.specialStatus = '待单位确认'; state.sealValid = false; renderPage(); showToast('特殊修改已保存，正在等待申报单位确认'); }
+    function showConfirmDiff() { openModal('单位确认进度', `<div class="notice warning">申报单位尚未完成确认，当前申报单不能拆分。</div><div class="table-wrap"><table style="min-width:700px"><thead><tr><th>字段</th><th>修改前</th><th>修改后</th></tr></thead><tbody><tr><td>项目规模</td><td>18.20万平方米</td><td>18.50万平方米</td></tr><tr><td>条目效益成果</td><td>候梯时间降低约15%</td><td>候梯时间降低约18%</td></tr><tr><td>盖章件</td><td>V3 已失效</td><td>等待上传 V4</td></tr></tbody></table></div>`, `<button class="btn" onclick="closeModal()">关闭</button><button class="btn primary" onclick="closeModal();state.specialStatus='待拆分';state.sealValid=true;renderPage();showToast('已模拟单位确认并上传新盖章件')">模拟单位确认</button>`, true); }
+
+    function openReviewDetail(mode) { state.appMode = mode; navigate('reviewDetail'); }
+    function saveReviewDraft() { showToast('评审意见已暂存，尚未正式提交'); }
+    function submitReview() { const result = document.querySelector('input[name="reviewResult"]:checked'); const reason = document.querySelector('.section:last-of-type textarea'); if (!result) { showToast('请选择评审结果', true); return; } if (!reason || !reason.value.trim()) { showToast('请填写评审理由', true); return; } confirmGeneric('提交评审结果', '评审结果提交后不可修改，是否确认提交？同级其他评审人员将只能查看。', '评审结果已提交', () => { state.reviewStatus = result.value === 'reject' ? '评审完成' : '待终审'; state.page = 'reviewList'; renderPage(); }); }
+    function openReviewCorrection() { openModal('评审结果异常更正', `<div class="notice danger">结果更正不将评审单退回未评审状态。系统将记录申请人、运营处理人、修改原因及修改前后结果。</div><div class="form-grid two">${field('原评审结果', textInput('建议列入领先技术目录', '', 'readonly'))}${field('更正后结果', selectInput(option('reject', '不推荐') + option('promote', '建议列入可推广目录') + option('leading', '建议列入领先技术目录', true)), true)}${field('更正原因', textarea('', '请填写误操作情况、核实依据和更正说明'), true, 'span-2')}</div>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="closeModal();showToast('评审结果已更正并完成留痕')">确认更正</button>`, true); }
+
+    function openReviewerModal(mode = 'add') { openModal(mode === 'edit' ? '编辑评审人员配置' : '新增评审人员配置', `<div class="form-grid two">${field('申报批次', selectInput(option('b1', '2025年度第一批智能建造技术装备目录申报', true)), true, 'span-2')}${field('评审级别', selectInput(option('initial', '市州初审', true) + option('final', '省级终审')), true)}${field('所在市州', selectInput(option('yichang', '宜昌市', true) + option('wuhan', '武汉市')), true)}${field('评审人员', selectInput(option('chen', '陈评委（宜昌市住建部门）', true) + option('liu', '刘评委（宜昌市住建部门）')), true, 'span-2')}<div class="field span-2">${requiredLabel('启用状态', true)}<div class="radio-row"><label><input type="radio" name="enabled" checked>启用</label><label><input type="radio" name="enabled">停用</label></div></div></div>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveReviewerConfig()">保存</button>`, true); }
+    function saveReviewerConfig() { state.addedConfig = true; closeModal(); renderPage(); showToast('评审人员配置已保存'); }
+    function exportPublic(type) { showToast(`已生成拟公示目录.${type}`); }
+    function openPublicRecordModal() { openModal('登记人工公示', `<div class="form-grid two">${field('公示网站', textInput('湖北省住房和城乡建设厅官网', '', 'readonly'), true)}${field('公示日期', textInput('2025-06-20', '', 'type="date"'), true)}${field('公示链接', textInput('', '请输入官网公示页面链接'), true, 'span-2')}${field('备注', textarea('', '请输入公示说明'), false, 'span-2')}</div>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="closeModal();showToast('人工公示信息已登记')">保存</button>`, true); }
+
+    renderPage();
+  </script>
+</body>
+</html>
